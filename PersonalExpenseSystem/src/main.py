@@ -10,7 +10,7 @@ def connessione_database():
         port=5432,
         dbname="GestioneSpese",
         user="postgres",
-        password="Vmware1!"
+        password=""
     )
 
     return connessione
