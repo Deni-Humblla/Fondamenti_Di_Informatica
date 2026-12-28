@@ -149,7 +149,24 @@ while scelta != "5":
             insert_budget(id_categoria, input_mese, input_anno, input_budget)
                         
         case "4":
-            print("Visualizza Report")
+                        
+            print("\nSeleziona il report dal seguente Menu:\n ")
+            print("Menu Dei Report\n"
+                    "   1. Totale spese per categoria\n"
+                    "   2. Spese mensili vs budget\n"
+                    "   3. Elenco completo delle spese ordinate per data\n"
+                    "   4. Ritorna al menu principale\n")
+
+            while True:
+                match input_utente():
+                    case "1":
+                        print("Totale spese per categoria")
+                    case "2":
+                        print("Spese mensili vs budget")
+                    case "3":
+                        print("Elenco completo spese ordinate per data")
+                    case "4":
+                        print("Ritorna al menu principale")
         case "5":
             print("Esci")
         case _:
