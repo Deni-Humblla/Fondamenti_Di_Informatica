@@ -10,7 +10,7 @@ def connessione_database():
         port=5432,
         dbname="GestioneSpese",
         user="postgres",
-        password=""
+        password="Vmware1!"
     )
 
     return connessione
@@ -23,6 +23,28 @@ cursore = connessione.cursor()
 def input_utente():
     return input("Inserisci la tua scelta: ").strip()
 
+# Controlla se esiste almeno un record con lo stesso nome della categoria inserita dall'utente
+# LOWER() serve per evitare che la ricerca sia case sensitive
+def select_categoria(text):
+    return cursore.execute('SELECT COUNT(*) FROM "GestioneSpesePersonali".categorie ' \
+                            'WHERE LOWER(nome) = LOWER(%s)', [text])
+
+# Serve a recuperare l'id della categoria in base al nome della categoria inserito dall'utente
+def get_id_categoria(categoria):
+    cursore.execute('SELECT id_categoria FROM "GestioneSpesePersonali".categorie' \
+                    ' WHERE LOWER(nome) = LOWER(%s)', [categoria])
+    risultato = cursore.fetchone()[0]
+
+    if risultato is None:
+        return None
+
+    return risultato
+
+# Serve a inserire la spesa 
+def insert_spesa(data, importo, categoria, descrizione):
+    cursore.execute('INSERT INTO "GestioneSpesePersonali".spese(data, importo, id_categoria, descrizione)' \
+                    'VALUES (%s, %s, %s, %s)', data, importo, categoria, descrizione)
+    cursore.commit()
 
 scelta = ""
 while scelta != "5":
@@ -40,9 +62,60 @@ while scelta != "5":
     scelta = input_utente()
     match scelta:
         case "1":
-            print("Gestione Categorie")
+            categoria_utente = input("\nSeleziona la categoria da creare o controllare: ").strip()
+            
+            # Richiama la funzione per controllare che la categoria esiste con categoria_utente come parametro
+            select_categoria(categoria_utente)
+
+            # Fetchone in posizione 0 serve a recuperare solo il valore in quanto count(*) restituisce solo una riga con un valore. 
+            categoria_exists = cursore.fetchone()[0]
+
+            if categoria_exists > 0:
+                
+                print("\nLa categoria esiste già\n")
+            
+            else:
+
+                descrizione = input("\nInserisci una descrizione per la nuova categoria: ").strip() 
+
+                if descrizione.lower() == "esci":
+                    print("Annullamento operazione")
+                    break
+
+                
+                cursore.execute('INSERT INTO "GestioneSpesePersonali".categorie(nome, descrizione) ' \
+                                'VALUES (%s, %s)', (categoria_utente, descrizione))
+                
+                connessione.commit() # Salva permanentemente le modifiche a database
+                
+                print("\nCategoria inserita con successo!\n")
         case "2":
-            print("Inserisci Spesa")
+            input_data = input("\nInserisci la data della spesa. \nAttenzione, il formato è YYYY-MM-DD: ").strip()
+            
+            input_importo = input("\nInserire l'importo della spesa: ").strip().isdigit()
+
+            input_categoria = input("\nInserire il nome della categoria in cui inserire l'importo: ").strip()
+
+            input_descrizione = input("\nInserire la descrizione per la spesa o lasciare vuoto: ").strip()
+
+            if input_importo <= 0: 
+                print("\nImporto non valido")
+                break
+
+            select_categoria(input_categoria)
+
+            categoria_exists = cursore.fetchone()[0]
+
+            if categoria_exists > 0:
+
+                id_categoria = get_id_categoria(input_categoria)
+                insert_spesa(input_data, input_importo, id_categoria, input_descrizione)
+                print("Spesa inserita correttamente")
+
+            else:
+                print("La categoria da te inserita non esiste")
+                break
+        
 
         case "3":
             print("Definisci Budget Mensile")
