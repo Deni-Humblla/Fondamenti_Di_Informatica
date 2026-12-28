@@ -58,6 +58,19 @@ def report1():
                     ' where a.id_categoria = b.id_categoria' \
                     ' group by a.nome;')
 
+def report2():
+    cursore.execute('select b.mese, b.anno, a.nome, SUM(c.importo) as importo, b.importo_limite'
+                    ' from "GestioneSpesePersonali".budget b,'
+	                ' "GestioneSpesePersonali".spese c,'
+	                ' "GestioneSpesePersonali".categorie a'
+                    ' where'
+                    ' a.id_categoria = c.id_categoria'
+                    ' and a.id_categoria = b.id_categoria'
+                    ' and EXTRACT(month from c.data_spesa) = b.mese'
+                    ' and EXTRACT(year from c.data_spesa) = b.anno'
+                    ' group by b.mese, b.anno, a.nome, b.importo_limite'
+                    ' order by b.anno, b.mese, a.nome')
+
 scelta = ""
 while scelta != "5":
 
@@ -174,7 +187,32 @@ while scelta != "5":
                         print("\n")
 
                     case "2":
-                        print("Spese mensili vs budget")
+                        report2()
+
+                        risultati = cursore.fetchall()
+
+                        for riga in risultati:
+                            if riga[3] > riga[4]:
+                                print(f"\n\n{'Mese:':<15} {riga[1]}-{riga[0]}\n")
+                                print(f"{"Categoria:":<15} {riga[2]}\n"
+                                    f"{"Budget:":<15} {riga[4]}\n"
+                                    f"{"Speso:":<15} {riga[3]}\n"
+                                    f"{"Stato:":<15} SUPERAMENTO BUDGET")
+
+                            elif riga[3] <= riga[4]:
+                                print(f"\n\n{"Mese:":<15} {riga[1]}-{riga[0]}\n")
+                                print(f"{"Categoria:":<15} {riga[2]}\n"
+                                    f"{"Budget:":<15} {riga[4]}\n"
+                                    f"{"Speso:":<15} {riga[3]}\n"
+                                    f"{"Stato:":<15} RIENTRATO NEL BUDGET")
+
+                            else:
+                                print("\nNessun budget presente.")
+                            
+                            print("-" * 40)
+
+                        print("\n")
+
                     case "3":
                         print("Elenco completo spese ordinate per data")
                     case "4":
