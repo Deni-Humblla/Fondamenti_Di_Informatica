@@ -42,9 +42,9 @@ def get_id_categoria(categoria):
 
 # Serve a inserire la spesa 
 def insert_spesa(data, importo, categoria, descrizione):
-    cursore.execute('INSERT INTO "GestioneSpesePersonali".spese(data, importo, id_categoria, descrizione)' \
-                    'VALUES (%s, %s, %s, %s)', data, importo, categoria, descrizione)
-    cursore.commit()
+    cursore.execute('INSERT INTO "GestioneSpesePersonali".spese(data_spesa, importo, id_categoria, descrizione)' \
+                    'VALUES (%s, %s, %s, %s)', (data, importo, categoria, descrizione))
+    connessione.commit()
 
 scelta = ""
 while scelta != "5":
@@ -92,13 +92,13 @@ while scelta != "5":
         case "2":
             input_data = input("\nInserisci la data della spesa. \nAttenzione, il formato è YYYY-MM-DD: ").strip()
             
-            input_importo = input("\nInserire l'importo della spesa: ").strip().isdigit()
+            input_importo = input("\nInserire l'importo della spesa: ").strip()
 
             input_categoria = input("\nInserire il nome della categoria in cui inserire l'importo: ").strip()
 
             input_descrizione = input("\nInserire la descrizione per la spesa o lasciare vuoto: ").strip()
 
-            if input_importo <= 0: 
+            if int(input_importo) <= 0: 
                 print("\nImporto non valido")
                 break
 
@@ -110,10 +110,10 @@ while scelta != "5":
 
                 id_categoria = get_id_categoria(input_categoria)
                 insert_spesa(input_data, input_importo, id_categoria, input_descrizione)
-                print("Spesa inserita correttamente")
+                print("\nSpesa inserita correttamente\n")
 
             else:
-                print("La categoria da te inserita non esiste")
+                print("\nLa categoria da te inserita non esiste\n")
                 break
         
 
