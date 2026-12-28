@@ -46,6 +46,13 @@ def insert_spesa(data, importo, categoria, descrizione):
                     'VALUES (%s, %s, %s, %s)', (data, importo, categoria, descrizione))
     connessione.commit()
 
+# Serve a inserire il budget mensile in base alla categoria
+def insert_budget(categoria, mese, anno, budget):
+    cursore.execute('INSERT INTO "GestioneSpesePersonali".budget(id_categoria, mese, anno, importo_limite) ' \
+                    'VALUES(%s, %s, %s, %s)', (categoria, mese, anno, budget))
+    connessione.commit()
+
+
 scelta = ""
 while scelta != "5":
 
@@ -118,7 +125,29 @@ while scelta != "5":
         
 
         case "3":
-            print("Definisci Budget Mensile")
+            input_anno = input("Inserire l'anno per impostare il limite di spesa: ").strip()
+            
+            input_mese = input("Inserire il mese per impostare il limite di spesa: ").strip()
+
+            input_categoria = input("Inserire il nome della categoria: ").strip()
+
+            input_budget = input("Inserire l'importo del budget: ").strip() 
+
+            if int(input_budget) < 0:
+                print("\nIl budget inserito è minore o uguale a 0\n")
+                break
+
+            select_categoria(input_categoria)
+
+            categoria_exists = cursore.fetchone()[0]
+            
+            if categoria_exists == 0: 
+                print("\nLa categoria da te inserita non esiste.\n")
+                break
+
+            id_categoria = get_id_categoria(input_categoria)
+            insert_budget(id_categoria, input_mese, input_anno, input_budget)
+                        
         case "4":
             print("Visualizza Report")
         case "5":
