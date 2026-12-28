@@ -52,6 +52,11 @@ def insert_budget(categoria, mese, anno, budget):
                     'VALUES(%s, %s, %s, %s)', (categoria, mese, anno, budget))
     connessione.commit()
 
+def report1():
+    cursore.execute('select a.nome, SUM(b.importo) as totale_speso ' \
+                    ' from "GestioneSpesePersonali".categorie a, "GestioneSpesePersonali".spese b' \
+                    ' where a.id_categoria = b.id_categoria' \
+                    ' group by a.nome;')
 
 scelta = ""
 while scelta != "5":
@@ -160,13 +165,21 @@ while scelta != "5":
             while True:
                 match input_utente():
                     case "1":
-                        print("Totale spese per categoria")
+                        report1()
+                        
+                        risultati = cursore.fetchall()
+                        print(f"{'Categoria':<20}{'Totale Speso':>15}\n")
+                        for riga in risultati:
+                            print(f"{riga[0]:<20}{riga[1]:>15.2f}")
+                        print("\n")
+
                     case "2":
                         print("Spese mensili vs budget")
                     case "3":
                         print("Elenco completo spese ordinate per data")
                     case "4":
                         print("Ritorna al menu principale")
+
         case "5":
             print("Esci")
         case _:
