@@ -71,6 +71,13 @@ def report2():
                     ' group by b.mese, b.anno, a.nome, b.importo_limite'
                     ' order by b.anno, b.mese, a.nome')
 
+def report3():
+    cursore.execute('SELECT s.data_spesa, a.nome, s.importo, s.descrizione'
+                    ' FROM "GestioneSpesePersonali".categorie a,'
+                    ' "GestioneSpesePersonali".spese s'
+                    ' WHERE a.id_categoria = s.id_categoria'
+                    ' ORDER BY s.data_spesa ASC;')
+
 scelta = ""
 while scelta != "5":
 
@@ -214,11 +221,31 @@ while scelta != "5":
                         print("\n")
 
                     case "3":
-                        print("Elenco completo spese ordinate per data")
+                        report3()
+
+                        risultati = cursore.fetchall()
+
+                        print(f"\n{'Data':<15}{'Categoria':<20}{'Importo':>12}   {'Descrizione':<30}")
+                        print("-" * 80)
+
+                        for riga in risultati:
+                            print(f"{str(riga[0]):<15}{riga[1]:<20}{riga[2]:>12.2f}   {riga[3] or ''}")
+
+                        print("\n")                    
+                        
                     case "4":
-                        print("Ritorna al menu principale")
+                        print("Tornato con successo al menu principale")
+                        break
+
+                    case _:
+                        print("Valore inserito non valido, riprova.")
+
 
         case "5":
             print("Esci")
+            break
         case _:
             print("Input non valido, riprova")
+
+cursore.close()
+connessione.close()
